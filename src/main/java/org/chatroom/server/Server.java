@@ -12,10 +12,15 @@ import java.util.logging.FileHandler;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.logging.SimpleFormatter;
+import java.util.ArrayList;
+import java.util.List;
+
 
 public class Server {
     private static final Logger logger = Logger.getLogger("");
     private static int port = 50001;
+    private static final List<Chatroom> chatrooms = new ArrayList<>();
+
 
     public static void main(String[] args) {
         // Setup logging, including a file handler
@@ -39,6 +44,8 @@ public class Server {
             server.createContext("/ping", new PingHandler()); // ping with (POST) and without (GET) a token
             server.createContext("/chat", new ChatHandler()); // send and receive messages
             server.createContext("/user", new UserHandler()); // user online
+            server.createContext("/chatroom", new ChatHandler()); // Chatroom-Operationen
+
 
             // If desired, use multiple threads for processing (here, with 4 threads)
             server.setExecutor(Executors.newFixedThreadPool(4));
@@ -63,4 +70,31 @@ public class Server {
             throw new RuntimeException("Unable to initialize log files: " + e);
         }
     }
+    public static void addChatroom(Chatroom chatroom) {
+        chatrooms.add(chatroom);
+    }
+
+    public static Chatroom findChatroom(String name) {
+        synchronized (chatrooms) {
+            for (Chatroom chatroom : chatrooms) {
+                if (chatroom.getName().equalsIgnoreCase(name)) {
+                    return chatroom;
+                }
+            }
+        }
+        return null;
+    }
+
+    public static List<Chatroom> getChatrooms() {
+        return chatrooms;
+    }
+
+    public static List<String> listChatrooms() {
+        List<String> chatroomNames = new ArrayList<>();
+        for (Chatroom chatroom : chatrooms) {
+            chatroomNames.add(chatroom.getName());
+        }
+        return chatroomNames;
+    }
+
 }
