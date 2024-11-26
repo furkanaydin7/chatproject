@@ -43,12 +43,13 @@ public class Chatroom {
         boolean sent = false;
         for (Client member : members) {
             if (Client.findByUsername(member.getName()) != null) { // Ist User online?
-                member.send(sender, message);
+                member.send(getName(), sender, message);
                 sent = true;
             }
         }
 
         return sent;
     }
+
 
 }

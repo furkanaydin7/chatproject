@@ -25,7 +25,7 @@ public class Client {
 
     // Messages pending for this user. Chatroom is null for direct messages
     // from a user. The username is the sending user. The message is obvious.
-    private record Message(String username, String message) {}
+    private record Message(String chatroom, String username, String message) {}
 
     /**
      * Add a new client to our list of active clients.
@@ -117,9 +117,9 @@ public class Client {
     /**
      * Send a message to this client.
      */
-    public void send(String username, String message) {
+    public void send(String chatroom, String username, String message) {
         synchronized (messages) {
-            messages.add(new Message(username, message));
+            messages.add(new Message(chatroom, username, message));
         }
     }
 
@@ -133,6 +133,9 @@ public class Client {
                 JSONObject jsonMsg = (new JSONObject())
                         .put("username", msg.username)
                         .put("message", msg.message);
+                if (msg.chatroom != null) { // Chatroom-Nachrichten hinzufügen
+                    jsonMsg.put("chatroom", msg.chatroom);
+                }
                 jsonMessages.put(jsonMsg);
             }
             messages.clear();

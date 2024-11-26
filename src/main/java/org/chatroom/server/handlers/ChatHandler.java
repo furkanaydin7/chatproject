@@ -142,7 +142,7 @@ public class ChatHandler extends Handler {
         if (sender == null) throw new Exception("Invalid token");
         Client recipient = Client.findByUsername(username);
         if (recipient != null) {
-            recipient.send(sender.getName(), message);
+            recipient.send(null, sender.getName(), message);
             success = true;
         }
         response.jsonOut.put("send", success);
