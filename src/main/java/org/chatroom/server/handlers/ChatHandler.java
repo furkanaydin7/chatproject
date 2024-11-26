@@ -19,6 +19,15 @@ public class ChatHandler extends Handler {
         // If anything at all goes wrong, we throw an exception and return an error
         try {
             switch (mapping) {
+                case "/chat/send" -> {
+                    if (token == null || username == null || message == null) throw new Exception("Invalid parameters");
+                    sendMessage(token, username, message, response);
+                }
+
+                case "/chat/poll" -> {
+                    if (token == null) throw new Exception("Invalid parameters");
+                    receiveMessages(token, response);
+                }
 
                 case "/chatroom/create" -> {
                     String chatroomName = readString(JSONin, "chatroom");
@@ -103,6 +112,25 @@ public class ChatHandler extends Handler {
             response.jsonOut.put("Error", e.getMessage());
         }
     }
+
+    private void sendMessage(String token, String username, String message, HandlerResponse response) throws Exception {
+        boolean success = false;
+        Client sender = Client.findByToken(token);
+        if (sender == null) throw new Exception("Invalid token");
+        Client recipient = Client.findByUsername(username);
+        if (recipient != null) {
+            recipient.send(sender.getName(), message);
+            success = true;
+        }
+        response.jsonOut.put("send", success);
+    }
+
+    private void receiveMessages(String token, HandlerResponse response) throws Exception {
+        Client client = Client.findByToken(token);
+        if (client == null) throw new Exception("Invalid token");
+        response.jsonOut.put("messages", client.getMessages());
+    }
+
     @Override
     protected void handleGet(HttpExchange httpExchange, HandlerResponse response) {
         String mapping = httpExchange.getRequestURI().getPath();
