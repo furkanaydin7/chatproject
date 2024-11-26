@@ -97,4 +97,16 @@ public class Server {
         return chatroomNames;
     }
 
+    public static void removeChatroom(Chatroom chatroom) {
+        synchronized (chatrooms) {
+            if (chatrooms.contains(chatroom)) {
+                chatroom.getMembers().clear();
+                chatrooms.remove(chatroom);
+                System.out.println("Chatroom removed: " + chatroom.getName());
+            } else {
+                System.out.println("Chatroom not found: " + chatroom.getName());
+            }
+        }
+    }
+
 }

@@ -2,6 +2,7 @@ package org.chatroom.server.handlers;
 
 import com.sun.net.httpserver.HttpExchange;
 import org.chatroom.server.Client;
+import org.json.JSONArray;
 import org.json.JSONObject;
 import org.chatroom.server.Chatroom;
 import org.chatroom.server.Server;
@@ -21,12 +22,12 @@ public class ChatHandler extends Handler {
 
                 case "/chatroom/create" -> {
                     String chatroomName = readString(JSONin, "chatroom");
-                    if (chatroomName == null) throw new Exception("Invalid parameters");
+                    if (chatroomName == null || username == null) throw new Exception("Invalid parameters");
 
                     Chatroom existingChatroom = Server.findChatroom(chatroomName);
                     if (existingChatroom != null) throw new Exception("Chatroom already exists");
 
-                    Chatroom newChatroom = new Chatroom(chatroomName, "public");
+                    Chatroom newChatroom = new Chatroom(chatroomName, username); // Besitzer ist der Ersteller
                     Server.addChatroom(newChatroom);
 
                     response.jsonOut.put("created", true);
@@ -37,11 +38,18 @@ public class ChatHandler extends Handler {
                     String chatroomName = readString(JSONin, "chatroom");
                     if (chatroomName == null) throw new Exception("Invalid parameters");
 
+                    Client client = Client.findByToken(token);
+                    if (client == null || !client.getName().equals(username)) throw new Exception("Invalid or expired token");
+
                     Chatroom chatroom = Server.findChatroom(chatroomName);
                     if (chatroom == null) throw new Exception("Chatroom does not exist");
 
+                    chatroom.addMember(username);
+
                     response.jsonOut.put("joined", true);
+                    response.jsonOut.put("chatroom", chatroomName);
                 }
+
                 case "/chatroom/leave" -> {
                     String chatroomName = readString(JSONin, "chatroom");
                     if (chatroomName == null) throw new Exception("Invalid parameters");
@@ -49,19 +57,42 @@ public class ChatHandler extends Handler {
                     Chatroom chatroom = Server.findChatroom(chatroomName);
                     if (chatroom == null) throw new Exception("Chatroom does not exist");
 
-                    chatroom.removeMember("Anonymous");
+                    boolean isMember = chatroom.getMembers().stream()
+                                    .anyMatch(client -> client.getName().equals(username));
+                    if (!isMember) throw new Exception("User is not in this chatroom");
+
+                    chatroom.removeMember(username);
                     response.jsonOut.put("left", true);
+                    response.jsonOut.put("chatroom", chatroomName);
                 }
 
-                case "/chatroom/send" -> {
+                case "/chatroom/users" -> {
                     String chatroomName = readString(JSONin, "chatroom");
-                    if (chatroomName == null || message == null) throw new Exception("Invalid parameters");
+                    if (chatroomName == null) throw new Exception("Invalid parameters");
 
                     Chatroom chatroom = Server.findChatroom(chatroomName);
                     if (chatroom == null) throw new Exception("Chatroom does not exist");
 
-                    chatroom.broadcastMessage("Anonymous", message);
-                    response.jsonOut.put("sent", true);
+                    JSONArray members = new JSONArray();
+                    for (Client member : chatroom.getMembers()) {
+                        members.put(member.getName());
+                    }
+
+                    response.jsonOut.put("users", members);
+                }
+
+                case "/chatroom/delete" -> {
+                    String chatroomName = readString(JSONin, "chatroom");
+                    if (chatroomName == null || username == null) throw new Exception("Invalid parameters");
+
+                    Chatroom chatroom = Server.findChatroom(chatroomName);
+                    if (chatroom == null) throw new Exception("Chatroom does not exist");
+
+                    if (!chatroom.getOwner().equals(username)) throw new Exception("Only the owner can delete this chatroom");
+
+                    Server.removeChatroom(chatroom); // Entferne den Chatroom
+                    response.jsonOut.put("deleted", true);
+                    response.jsonOut.put("chatroom", chatroomName);
                 }
 
                 default -> {
