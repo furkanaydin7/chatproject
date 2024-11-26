@@ -39,10 +39,16 @@ public class Chatroom {
         members.removeIf(client -> client.getName().equals(memberName));
     }
 
-    public void broadcastMessage(String sender, String message) {
+    public boolean broadcastMessage(String sender, String message) {
+        boolean sent = false;
         for (Client member : members) {
-            member.send(sender, message);
+            if (Client.findByUsername(member.getName()) != null) { // Ist User online?
+                member.send(sender, message);
+                sent = true;
+            }
         }
+
+        return sent;
     }
 
 }

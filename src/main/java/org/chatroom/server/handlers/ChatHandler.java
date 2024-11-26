@@ -42,7 +42,6 @@ public class ChatHandler extends Handler {
                     response.jsonOut.put("created", true);
                 }
 
-
                 case "/chatroom/join" -> {
                     String chatroomName = readString(JSONin, "chatroom");
                     if (chatroomName == null) throw new Exception("Invalid parameters");
@@ -56,6 +55,30 @@ public class ChatHandler extends Handler {
                     chatroom.addMember(username);
 
                     response.jsonOut.put("joined", true);
+                    response.jsonOut.put("chatroom", chatroomName);
+                }
+
+                case "/chatroom/send" -> {
+                    String chatroomName = readString(JSONin, "chatroom");
+
+                    if (chatroomName == null || username == null || message == null || token == null) {
+                        throw new Exception("Invalid parameters");
+                    }
+
+                    Client sender = Client.findByToken(token);
+                    if (sender == null || !sender.getName().equals(username)) {
+                        throw new Exception("Invalid or expired token");
+                    }
+
+                    Chatroom chatroom = Server.findChatroom(chatroomName);
+                    if (chatroom == null) throw new Exception("Chatroom does not exist");
+
+                    if (!chatroom.getMembers().contains(sender)) throw new Exception("User is not a member of the chatroom");
+
+                    boolean sent = chatroom.broadcastMessage(username, message);
+                    if (!sent) throw new Exception("No users in the chatroom are online");
+
+                    response.jsonOut.put("sent", true);
                     response.jsonOut.put("chatroom", chatroomName);
                 }
 
