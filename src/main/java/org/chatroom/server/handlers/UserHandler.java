@@ -6,6 +6,10 @@ import org.chatroom.server.Client;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+/**
+ * Teile dieses Codes wurden aus dem chat-server Repository "https://gitlab.fhnw.ch/bradley.richards/chat-server.git" verwendet
+ * und auf das Projekt angepasst.
+ */
 public class UserHandler extends Handler {
     /**
      * The only valid GET-mapping for this handler is /users

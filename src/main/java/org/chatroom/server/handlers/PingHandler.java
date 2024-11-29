@@ -4,6 +4,10 @@ import com.sun.net.httpserver.HttpExchange;
 import org.chatroom.server.Client;
 import org.json.JSONObject;
 
+/**
+ * Teile dieses Codes wurden aus dem chat-server Repository "https://gitlab.fhnw.ch/bradley.richards/chat-server.git" verwendet
+ * und auf das Projekt angepasst.
+ */
 public class PingHandler extends Handler {
     @Override
     protected void handleGet(HttpExchange httpExchange, HandlerResponse response) {

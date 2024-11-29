@@ -15,7 +15,10 @@ import java.util.logging.SimpleFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
-
+/**
+ * Teile dieses Codes wurden aus dem chat-server Repository "https://gitlab.fhnw.ch/bradley.richards/chat-server.git" verwendet
+ * und auf das Projekt angepasst.
+ */
 public class Server {
     private static final Logger logger = Logger.getLogger("");
     private static int port = 50001;

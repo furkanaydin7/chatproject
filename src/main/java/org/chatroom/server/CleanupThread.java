@@ -2,6 +2,10 @@ package org.chatroom.server;
 
 import java.util.logging.Logger;
 
+/**
+ * Teile dieses Codes wurden aus dem chat-server Repository "https://gitlab.fhnw.ch/bradley.richards/chat-server.git" verwendet
+ * und auf das Projekt angepasst.
+ */
 public class CleanupThread extends Thread {
     private static Logger logger = Logger.getLogger("");
 

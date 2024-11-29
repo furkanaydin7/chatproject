@@ -7,6 +7,10 @@ import org.json.JSONObject;
 import org.chatroom.server.Chatroom;
 import org.chatroom.server.Server;
 
+/**
+ * Teile dieses Codes wurden aus dem chat-server Repository "https://gitlab.fhnw.ch/bradley.richards/chat-server.git" verwendet
+ * und auf das Projekt angepasst.
+ */
 public class ChatHandler extends Handler {
     @Override
     protected void handlePost(HttpExchange httpExchange, JSONObject JSONin, HandlerResponse response) {

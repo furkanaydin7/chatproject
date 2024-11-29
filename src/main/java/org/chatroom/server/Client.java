@@ -14,6 +14,10 @@ import java.util.stream.Collectors;
  * is a user with a currently valid token. We record here the username, the token
  * and an array of messages that need to be sent to the user.
  */
+/**
+ * Teile dieses Codes wurden aus dem chat-server Repository "https://gitlab.fhnw.ch/bradley.richards/chat-server.git" verwendet
+ * und auf das Projekt angepasst.
+ */
 public class Client {
     private static final Logger logger = Logger.getLogger("");
     private static final ArrayList<Client> clients = new ArrayList<>();
