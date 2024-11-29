@@ -28,6 +28,7 @@ public class Chatroom {
         return members;
     }
 
+    // Fügt ein Mitglied zum Chatroom hinzu
     public void addMember(String memberName) {
         Client client = Client.findByUsername(memberName);
         if (client != null && !members.contains(client)) {
@@ -35,10 +36,12 @@ public class Chatroom {
         }
     }
 
+    // Entfernt ein Mitglied aus dem Chatroom
     public void removeMember(String memberName) {
         members.removeIf(client -> client.getName().equals(memberName));
     }
 
+    // Sendet eine Nachricht an alle Mitglieder des Chatrooms
     public boolean broadcastMessage(String sender, String message) {
         boolean sent = false;
         for (Client member : members) {

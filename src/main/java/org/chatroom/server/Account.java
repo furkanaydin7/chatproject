@@ -26,34 +26,26 @@ public class Account implements Serializable {
     private String hashedPassword;
     private Instant lastLogin;
 
-    /**
-     * Add a new account to our list of valid accounts
-     */
+    // Fügt ein neues Konto zur Liste hinzu
     public static void add(Account account) {
         synchronized (accounts) {
             accounts.add(account);
         }
     }
 
-    /**
-     * Remove an account from our list of valid accounts
-     */
+    // Entfernt ein Konto aus der Liste
     public static void remove(Account account) {
         synchronized (accounts) {
             accounts.removeIf(a -> a.equals(account));
         }
     }
 
-    /**
-     * Return a list of all registered users
-     */
+    // Gibt eine Liste aller registrierten Benutzernamen zurück
     public static List<String> listAccounts() {
         return accounts.stream().map( a -> a.username ).collect(Collectors.toList());
     }
 
-    /**
-     * Find and return an existing account
-     */
+    // Sucht und gibt ein Konto anhand des Benutzernamens zurück
     public static Account exists(String username) {
         synchronized (accounts) {
             for (Account account : accounts) {
@@ -63,9 +55,7 @@ public class Account implements Serializable {
         return null;
     }
 
-    /**
-     * Clean up old accounts -- called by cleanup thread
-     */
+    // Entfernt alte Konten, die seit 3 Tagen nicht mehr aktiv waren
     public static void cleanupAccounts() {
         synchronized (accounts) {
             Instant expiry = Instant.now().minusSeconds(3 * 86400); // 3 days
@@ -75,10 +65,7 @@ public class Account implements Serializable {
         }
     }
 
-    /**
-     * This method is here, because we have a secure random number generator already
-     * set up. We have a 32-character token - enough to be reasonably secure.
-     */
+    // Generiert einen Token als String
     public static String getToken() {
         byte[] token = new byte[16];
         rand.nextBytes(token);
@@ -99,15 +86,17 @@ public class Account implements Serializable {
         return ol.username.equals(this.username);
     }
 
+    // Prüft, ob das eingegebene Passwort korrekt ist
     public boolean checkPassword(String password) {
         String newHash = hash(password);
         boolean success = hashedPassword.equals(newHash);
-        if (success) this.lastLogin = Instant.now();
+        if (success) this.lastLogin = Instant.now(); // Aktualisiert die Login-Zeit bei Erfolg
         return success;
     }
 
+    // Ändert das Passwort und aktualisiert das Salt
     public void changePassword(String newPassword) {
-        rand.nextBytes(salt); // Change the salt with the password!
+        rand.nextBytes(salt); // Ändert das Salt
         this.hashedPassword = hash(newPassword);
     }
 

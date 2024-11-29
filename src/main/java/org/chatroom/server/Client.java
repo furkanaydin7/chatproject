@@ -27,31 +27,24 @@ public class Client {
     private final List<Message> messages = new ArrayList<>();
     private Instant lastUsage = Instant.now();
 
-    // Messages pending for this user. Chatroom is null for direct messages
-    // from a user. The username is the sending user. The message is obvious.
+    // Nachrichtendatensatz: enthält Chatroom, Absender und Nachrichtentext
     private record Message(String chatroom, String username, String message) {}
 
-    /**
-     * Add a new client to our list of active clients.
-     */
+    // Fügt einen neuen Client der Liste aktiver Clients hinzu
     public static void add(String username, String token) {
         synchronized (clients) {
             clients.add(new Client(username, token));
         }
     }
 
-    /**
-     * Remove a client (e.g., when they logout)
-     */
+    // Entfernt einen Client aus der Liste
     public static void remove(String token) {
         synchronized (clients) {
             clients.removeIf(c -> c.token.equals(token));
         }
     }
 
-    /**
-     * Returns a client, found by username
-     */
+    // Sucht und gibt einen Client anhand des Benutzernamens zurück
     public static Client findByUsername(String username) {
         synchronized (clients) {
             for (Client c : clients) {
@@ -61,9 +54,7 @@ public class Client {
         return null;
     }
 
-    /**
-     * Returns a client, found by token
-     */
+    // Sucht und gibt einen Client anhand des Tokens zurück
     public static Client findByToken(String token) {
         synchronized (clients) {
             for (Client c : clients) {
@@ -73,9 +64,7 @@ public class Client {
         return null;
     }
 
-    /**
-     * Clean up old clients -- called by cleanup thread
-     */
+    // Bereinigt inaktive Clients (nicht genutzt innerhalb der letzten Stunde)
     public static void cleanupClients() {
         synchronized (clients) {
             Instant expiry = Instant.now().minusSeconds(3600); // Expiry one hour
@@ -85,17 +74,11 @@ public class Client {
         }
     }
 
-    /**
-     * Return a list of all clients
-     */
+    // Gibt eine Liste aller Client-Benutzernamen zurück
     public static List<String> listClients() {
         return clients.stream().map( c -> c.username ).collect(Collectors.toList());
     }
 
-    /**
-     * Create a new client object, communicating over the given socket. Immediately
-     * start a thread to receive messages from the client.
-     */
     public Client(String username, String token) {
         this.username = username;
         this.token = token;
@@ -113,23 +96,19 @@ public class Client {
         return lastUsage;
     }
 
-    // Called when the client takes an action
+    // Aktualisiert den Zeitpunkt der letzten Nutzung
     private void updateLastUsage() {
         this.lastUsage = Instant.now();
     }
 
-    /**
-     * Send a message to this client.
-     */
+    // Sendet eine Nachricht an diesen Client
     public void send(String chatroom, String username, String message) {
         synchronized (messages) {
             messages.add(new Message(chatroom, username, message));
         }
     }
 
-    /**
-     * Retrieve messages for this client
-     */
+    // Ruft alle Nachrichten für diesen Client ab und löscht die Liste danach
     public JSONArray getMessages() {
         JSONArray jsonMessages = new JSONArray();
         synchronized (messages) {

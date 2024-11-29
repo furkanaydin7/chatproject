@@ -19,22 +19,22 @@ public class CleanupThread extends Thread {
         while (true) {
             logger.info("Cleanup process triggered");
 
-            // Clean up clients
+            // Bereinigt inaktive Clients
             Client.cleanupClients();
 
-            // Clean up accounts
+            // Bereinigt alte Accounts
             Account.cleanupAccounts();
 
             System.gc();
 
-            // Log status
+            // Loggt den Status nach der Bereinigung
             long freeMemory = Runtime.getRuntime().freeMemory();
             freeMemory /= (1024 * 1024);
             logger.info("Cleanup process complete; " + freeMemory + "MB available, " +
                     Thread.activeCount() + " threads running");
 
             try {
-                Thread.sleep(300000); // Every 5 minutes
+                Thread.sleep(300000); //Wartet 5 Minuten
             } catch (InterruptedException e) {
             }
         }
