@@ -79,6 +79,21 @@
                     </execution>
                 </executions>
             </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.1.0</version> <!-- Nutze eine aktuellere Version -->
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>java</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <mainClass>org.chatroom.server.Server</mainClass> <!-- Hauptklasse angeben -->
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 
