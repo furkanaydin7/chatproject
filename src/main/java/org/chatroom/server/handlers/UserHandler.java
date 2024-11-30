@@ -63,18 +63,21 @@ public class UserHandler extends Handler {
         }
     }
 
+    // Gibt eine Liste aller registrierten Benutzer zurück
     private JSONArray listUsers() {
         JSONArray userArray = new JSONArray();
         for (String username : Account.listAccounts()) userArray.put(username);
         return userArray;
     }
 
+    // Gibt eine Liste aller aktuell online Benutzer
     private JSONArray listUsersOnline() {
         JSONArray userArray = new JSONArray();
         for (String username : Client.listClients()) userArray.put(username);
         return userArray;
     }
 
+    // Erstellt einen neuen Benutzer
     private void createUser(String username, String password, HandlerResponse response) throws Exception {
         if (username.length() < 3 && password.length() < 3) {
             throw new Exception("Invalid username or password");
@@ -87,6 +90,7 @@ public class UserHandler extends Handler {
         }
     }
 
+    // Meldet einen Benutzer an und generiert ein Token
     private void loginUser(String username, String password, HandlerResponse response) throws Exception {
         if (username.length() < 3 && password.length() < 3) {
             throw new Exception("Invalid username or password");
@@ -102,11 +106,13 @@ public class UserHandler extends Handler {
         }
     }
 
+    // Meldet einen Benutzer ab und entfernt ihn aus der Liste der aktiven Clients
     private void logoutUser(String token, HandlerResponse response) {
         Client.remove(token);
         response.jsonOut.put("logout", true);
     }
 
+    // Prüft ob ein Benutzer online ist
     private void userOnline(String token, String username, HandlerResponse response) throws Exception {
         Client client = Client.findByToken(token);
         if (client == null) throw new Exception("Invalid token");

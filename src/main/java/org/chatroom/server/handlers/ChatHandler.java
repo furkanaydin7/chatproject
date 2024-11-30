@@ -12,6 +12,8 @@ import org.chatroom.server.Server;
  * und auf das Projekt angepasst.
  */
 public class ChatHandler extends Handler {
+
+    // Verarbeitet POST-Anfragen basierend auf dem Mapping
     @Override
     protected void handlePost(HttpExchange httpExchange, JSONObject JSONin, HandlerResponse response) {
         String mapping = httpExchange.getRequestURI().getPath();
@@ -140,6 +142,7 @@ public class ChatHandler extends Handler {
         }
     }
 
+    // Sendet eine Nachricht
     private void sendMessage(String token, String username, String message, HandlerResponse response) throws Exception {
         boolean success = false;
         Client sender = Client.findByToken(token);
@@ -152,12 +155,14 @@ public class ChatHandler extends Handler {
         response.jsonOut.put("send", success);
     }
 
+    // Empfängt eine Nachricht
     private void receiveMessages(String token, HandlerResponse response) throws Exception {
         Client client = Client.findByToken(token);
         if (client == null) throw new Exception("Invalid token");
         response.jsonOut.put("messages", client.getMessages());
     }
 
+    // Verarbeitet GET-Anfragen
     @Override
     protected void handleGet(HttpExchange httpExchange, HandlerResponse response) {
         String mapping = httpExchange.getRequestURI().getPath();
